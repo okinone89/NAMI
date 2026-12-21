@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+case "${1:-}" in
+  --ci) shift; exec sh docker/check "$@" ;;
+  --docker-dev) exec docker compose -f compose.dev.yaml up ;;
+  --docker) exec docker compose up -d --build ;;
+  --docker-stop) exec docker compose down ;;
+esac
 if [ "${1:-}" = "--dev" ]; then
   export ASPNETCORE_ENVIRONMENT=Development
   shift

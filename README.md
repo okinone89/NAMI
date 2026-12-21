@@ -2,11 +2,22 @@
 
 NAMI is a self-hosted web app for planning industrial networks. Draw the connections between PLCs, operator panels, drives, servers, and virtual machines. Review interface inventory, IPv4 addresses, and protocol profiles in a table. Both views use the same plan.
 
-[Quick start](#quick-start) · [Editor password](#set-or-reset-the-editor-password) · [Features](#features) · [User guide](docs/user-guide/README.md) · [Download PDF guide](docs/user-guide/NAMI-User-Guide.pdf) · [Development](#development)
+[Release notes](docs/releases/v1.0.1.md) · [Quick start](#quick-start) · [Editor password](#set-or-reset-the-editor-password) · [Features](#features) · [User guide](docs/user-guide/README.md) · [Download PDF guide](docs/user-guide/NAMI-User-Guide.pdf) · [Development](#development)
 
 ![Cartoning line diagram with two networks, a dual-interface PLC, and an edge server enclosing its historian VM.](docs/screenshots/cartoning-line-diagram.png)
 
 ## Quick start
+
+With Docker and the Compose plugin, clone this repository and run the following commands from its root. See the [Docker guide](docs/docker.md) for deployment behind HTTPS, PostgreSQL, backups and disposable CI.
+
+| Task | macOS or Linux | Windows PowerShell |
+| --- | --- | --- |
+| Develop with hot reload at http://127.0.0.1:5173 | `./run --docker-dev` | `.\run.ps1 -DockerDev` |
+| Build and start deployment behind a local proxy | `./run --docker` | `.\run.ps1 -Docker` |
+| Stop the deployment | `./run --docker-stop` | `.\run.ps1 -DockerStop` |
+| Run all checks in disposable containers | `./run --ci` | `.\run.ps1 -CI` |
+
+### Native installation
 
 Install Git, the .NET 10 **SDK**, and Node.js 24 with npm. Clone the repository from a terminal.
 
@@ -93,7 +104,7 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-Playwright starts the application with a disposable SQLite database on port 5174 and exercises desktop and phone layouts. Set `NAMI_TEST_WEB_PORT` to use a different port. The [frontend CI workflow](.github/workflows/frontend.yml) runs the build and browser suite on pushes and pull requests.
+Playwright starts the application with a disposable SQLite database on port 5174 and exercises desktop and phone layouts. Set `NAMI_TEST_WEB_PORT` to use a different port. The [manual CI workflow](.github/workflows/ci.yml) runs the same Docker pipeline as `./run --ci`. Pushes and pull requests do not start Actions jobs.
 
 For the API integration suite, use Python 3 on macOS or Linux and put the PostgreSQL server utilities (`initdb`, `pg_ctl`, and `psql`) on your PATH. Run as a regular user from the repository root. The tests create their own SQLite files and temporary PostgreSQL clusters.
 

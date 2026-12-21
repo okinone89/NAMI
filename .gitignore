@@ -4,3 +4,6 @@ data/
 *.db
 *.db-*
 src/Nami.Api/wwwroot/
+
+.env
+artifacts/

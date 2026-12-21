@@ -1,0 +1,15 @@
+services:
+  production:
+    build: .
+  tests:
+    build:
+      context: .
+      dockerfile: docker/ci.Dockerfile
+    init: true
+    shm_size: 1gb
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    environment:
+      NAMI_SUITE: ${NAMI_SUITE:-all}
+    depends_on:
+      - production

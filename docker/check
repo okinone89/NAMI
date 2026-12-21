@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+export NAMI_SUITE="${1:-all}"
+case "$NAMI_SUITE" in
+  all|frontend|backend|browser|smoke) ;;
+  *) echo "Usage: ./run --ci [all|frontend|backend|browser|smoke]" >&2; exit 2 ;;
+esac
+
+project="nami-ci-$(date +%s)-$$"
+compose() {
+  docker compose -p "$project" -f compose.ci.yaml "$@"
+}
+cleanup() {
+  result=$?
+  if ! compose cp tests:/workspace/artifacts/. "artifacts/$project/"; then
+    echo "Could not collect CI artifacts" >&2
+    if [ "$result" = 0 ]; then result=1; fi
+  fi
+  compose down --volumes --rmi local
+  exit "$result"
+}
+mkdir -p "artifacts/$project"
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+compose up --build --exit-code-from tests

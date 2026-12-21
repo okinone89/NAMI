@@ -1,0 +1,17 @@
+name: nami
+services:
+  nami:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      Database__Provider: SQLite
+      Database__File: /app/data/nami.db
+    volumes:
+      - data:/app/data
+
+volumes:
+  data:

@@ -1,6 +1,12 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
+    [switch]$CI,
+    [ValidateSet('all', 'frontend', 'backend', 'browser', 'smoke')]
+    [string]$Suite = 'all',
+    [switch]$DockerDev,
+    [switch]$Docker,
+    [switch]$DockerStop,
     [switch]$Dev,
     [switch]$Setup,
     [switch]$ResetEditorPassword,
@@ -16,6 +22,33 @@ $previousDotNetEnvironment = $env:DOTNET_ENVIRONMENT
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
+    if ($CI) {
+        $project = "nami-ci-$([guid]::NewGuid().ToString('N'))"
+        $compose = @('compose', '-p', $project, '-f', 'compose.ci.yaml')
+        New-Item -ItemType Directory -Force "artifacts/$project" | Out-Null
+        $previousSuite = $env:NAMI_SUITE
+        try {
+            $env:NAMI_SUITE = $Suite.ToLowerInvariant()
+            & docker @compose up --build --exit-code-from tests
+            $result = $LASTEXITCODE
+        }
+        finally {
+            $env:NAMI_SUITE = $previousSuite
+            try {
+                & docker @compose cp tests:/workspace/artifacts/. "artifacts/$project/"
+                if ($LASTEXITCODE -ne 0 -and $result -eq 0) { $result = 1 }
+            }
+            finally {
+                & docker @compose down --volumes --rmi local
+                if ($LASTEXITCODE -ne 0 -and $result -eq 0) { $result = 1 }
+            }
+        }
+        exit $result
+    }
+    if ($DockerDev) { & docker compose -f compose.dev.yaml up; exit $LASTEXITCODE }
+    if ($Docker) { & docker compose up -d --build; exit $LASTEXITCODE }
+    if ($DockerStop) { & docker compose down; exit $LASTEXITCODE }
+
     $env:ASPNETCORE_ENVIRONMENT = $environment
     $env:DOTNET_ENVIRONMENT = $environment
     if ($Setup -or $ResetEditorPassword) {

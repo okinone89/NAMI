@@ -1,5 +1,7 @@
 # 6. Run and maintain an installation
 
+For containerized development, deployment and testing, see the [Docker guide](../docker.md).
+
 ## Start NAMI in production
 
 From the repository root, run `./run` on macOS or Linux, or `.\run.ps1` in Windows PowerShell. Production defaults to `https://localhost:5080`. With the default listener, NAMI uses the .NET SDK to create or trust the local HTTPS certificate if needed. Approve the trust prompt if it appears. If your browser still reports a certificate warning, follow the [ASP.NET Core certificate trust instructions](https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl?view=aspnetcore-10.0#trust-the-aspnet-core-https-development-certificate). With `--dev` or `-Dev`, the launcher defaults to `http://127.0.0.1:5080`.

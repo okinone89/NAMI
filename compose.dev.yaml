@@ -1,0 +1,46 @@
+name: nami-dev
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /workspace
+    command: dotnet watch --non-interactive run --no-launch-profile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      Database__Provider: SQLite
+      Database__File: /workspace/data/nami.db
+    volumes:
+      - ./src/Nami.Api:/workspace
+      - bin:/workspace/bin
+      - obj:/workspace/obj
+      - nuget:/root/.nuget
+      - type: volume
+        source: dev-data
+        target: /workspace/data
+        volume:
+          nocopy: true
+
+  frontend:
+    image: node:24-bookworm-slim
+    working_dir: /workspace
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --strictPort"
+    environment:
+      NAMI_API_ORIGIN: http://api:5080
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/workspace
+      - modules:/workspace/node_modules
+      - npm:/root/.npm
+    depends_on:
+      - api
+
+volumes:
+  bin:
+  obj:
+  nuget:
+  dev-data:
+  modules:
+  npm:
